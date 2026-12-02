@@ -1,58 +1,154 @@
-# Salesforce DX Project
 
-Salesforce DX is a development approach that brings source-driven development, team collaboration, and continuous integration to the Salesforce Platform. Instead of working directly in an org through a web browser, you work with metadata as source files in a local DX project, track changes in version control, and deploy through automated processes.
+# WhatNext Vision Motors
+## Shaping the Future of Mobility with Innovation and Excellence
 
-This project template gets you started with the tools and structure you need to build Salesforce applications using source control, scratch orgs, and the Salesforce CLI.
+## 1. Project Overview
 
-## Prerequisites
+WhatNext Vision Motors is a Salesforce-based vehicle management application developed to simplify vehicle sales, dealer assignment, inventory management, test drive scheduling, and customer service operations.
 
-Before you start, make sure you have:
+The project uses Salesforce automation and Apex programming to improve business processes and reduce manual work.
 
-- **Salesforce CLI** - Download from [developer.salesforce.com/tools/salesforcecli](https://developer.salesforce.com/tools/salesforcecli). See [Install Salesforce CLI](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_install_cli.htm) for details.
-- **VS Code with Salesforce Extension Pack** - See [Installation Instructions](https://developer.salesforce.com/docs/platform/sfvscode-extensions/guide/install.html) for details. Includes the Agentforce Vibes extension.
-- **A development org** - Sign up for a free Developer Edition org [here](https://developer.salesforce.com/signup).
-- **Dev Hub enabled** (optional, required to create scratch orgs) - You can enable Dev Hub in your development org under Setup > Dev Hub.  See [Provide Developers Access to Salesforce DX Tools](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_setup_dx_tools.htm).
+## 2. Project Objectives
 
-## Project Structure
+- Manage vehicles and their stock details.
+- Maintain dealer information.
+- Manage customer vehicle orders.
+- Automatically assign the nearest dealer to customers.
+- Prevent orders when vehicles are out of stock.
+- Update vehicle availability based on stock quantity.
+- Automatically process vehicle order statuses.
+- Send test drive reminder emails.
+- Send low-stock alert emails.
 
-Your DX project follows this structure:
+## 3. Salesforce Custom Objects
 
-- **`force-app/main/default/`** - Your metadata source files live in this default package directory. You can configure additional package directories in the `sfdx-project.json` file.
-- **`config/`** - Scratch org definitions and project settings
-- **`scripts/`** - Automation scripts for common tasks
-- **`sfdx-project.json`** - Project manifest that defines package directories, namespace, API version, and other project-level settings
+| Object | Purpose |
+|---|---|
+| Vehicle (`Vehicle__c`) | Stores vehicle information and stock details |
+| Dealer (`Dealer__c`) | Stores dealer information and location |
+| Vehicle Order (`Vehicle_Order__c`) | Maintains customer vehicle orders |
+| Test Drive (`Test_Drive__c`) | Manages customer test drive bookings |
+| Service Request (`Service_Request__c`) | Tracks customer service requests |
 
-See [Salesforce DX Project Configuration](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_ws_config.htm).
+## 4. Key Features
 
-## Get Started
+### 4.1 Nearest Dealer Assignment
+Uses customer and dealer geolocation information to identify and assign the nearest dealer.
 
-Ready to start developing? The [Get Started with Salesforce DX](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_get_started_dx.htm) guide walks you through your first project, from creating a scratch org to creating a simple Apex class or LWC to deploying your code to a sandbox.
+### 4.2 Vehicle Stock Validation
+Prevents vehicle orders when the requested vehicle is out of stock.
 
-## Common Salesforce CLI Commands
+### 4.3 Vehicle Availability Automation
+Automatically updates vehicle availability:
+- Stock greater than zero: Available
+- Stock equal to zero: Out of Stock
 
-Here are common CLI commands that you'll use the most:
+### 4.4 Vehicle Order Status Automation
+Uses Batch Apex to process vehicle orders based on stock availability:
+- Available stock: Confirmed
+- No available stock: Pending
 
-- `sf org login web`: Authorize an org
-- `sf org open`: Open your org in a browser
-- `sf org create scratch`: Create a scratch org
-- `sf project deploy start`: Deploy metadata to your org
-- `sf project retrieve start`: Retrieve metadata from your org
-- `sf template generate <artifact>`: Scaffold new components, such as Apex classes and triggers, LWC components, Lightning apps, and more
-- `sf apex <command>`: Run Apex tests, run anonymous Apex blocks, and view logs
-- `sf data <command>`: Work with test data
-- `sf alias <command>`: Manage org aliases
-- `sf config <command>`: Configure CLI settings
+### 4.5 Test Drive Reminder
+Uses scheduled Apex and batch processing to send test drive reminder emails.
 
-## Use Agentforce Vibes to Build Lightning Apps
+### 4.6 Low Stock Alert
+Automatically identifies vehicles with low stock and sends alert emails.
 
-Transform your ideas into custom Lightning apps that extend CRM workflows directly in Lightning Experience. Through natural conversations with Agentforce Vibes, implement custom objects and fields, complex business logic, and dynamic UI components. See [Build a Lightning App Using Agentforce Vibes](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/lexapp-overview.html).
+## 5. Apex Components
 
-## Additional Resources
+### Apex Classes
 
-- [Agentforce Vibes Developer Guide](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/einstein-overview.html)
-- [Salesforce CLI Installation Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_intro.htm)
-- [Salesforce DX Developer Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/)
-- [Salesforce CLI Command Reference](https://developer.salesforce.com/docs/atlas.en-us.sfdx_cli_reference.meta/sfdx_cli_reference/)
-- [Salesforce CLI Plugin Development Guide](https://developer.salesforce.com/docs/platform/salesforce-cli-plugin/guide/conceptual-overview.html)
-- [Salesforce VS Code Extensions Documentation](https://developer.salesforce.com/tools/vscode/)
+- DealerDistanceService
+- DealerDistanceServiceTest
+- NearestDealerAssignment
+- NearestDealerAssignmentTest
+- TestDriveReminderBatch
+- TestDriveReminderBatchTest
+- TestDriveReminderScheduler
+- VehicleOrderStatusBatch
+- VehicleOrderStatusBatchTest
+- VehicleOrderStatusScheduler
+- VehicleOrderTriggerHandler
+- VehicleOrderTriggerHandlerTest
+- VehicleStockAlertBatch
+- VehicleStockAlertBatchTest
+- VehicleStockAlertScheduler
 
+### Apex Triggers
+
+- VehicleOrderTrigger
+- VehicleStockTrigger
+
+## 6. Scheduled Jobs
+
+The project includes the following scheduled automation:
+
+| Scheduled Job | Schedule |
+|---|---|
+| Daily Test Drive Reminder | 8:00 AM |
+| Daily Vehicle Order Status Update | 9:00 AM |
+| Daily Vehicle Stock Alert | 10:00 AM |
+
+## 7. Technologies Used
+
+- Salesforce CRM
+- Apex Programming
+- Apex Triggers
+- Apex Classes
+- Batch Apex
+- Scheduled Apex
+- SOQL
+- Salesforce Geolocation
+- Apex Unit Testing
+- Visual Studio Code
+- Salesforce CLI
+- Git and GitHub
+
+## 8. Project Structure
+
+```text
+WhatNextVisionMotors/
+│
+├── force-app/
+│   └── main/
+│       └── default/
+│           ├── classes/
+│           ├── objects/
+│           └── triggers/
+│
+├── .gitignore
+├── sfdx-project.json
+└── README.md
+```
+
+## 9. Testing and Code Coverage
+
+Apex test classes were created to verify the functionality of the project.
+
+- Six test classes were executed successfully in the verified test run.
+- No test failures were reported.
+- Overall Apex code coverage achieved: **86%**.
+
+This exceeds Salesforce's minimum 75% Apex code coverage requirement for deployment.
+
+## 10. Development Tools
+
+- Salesforce Developer Edition
+- Visual Studio Code
+- Salesforce CLI
+- Git
+- GitHub
+
+## 11. Project Outcome
+
+WhatNext Vision Motors demonstrates how Salesforce can be used to develop a vehicle management solution using Apex programming, triggers, batch processing, scheduled automation, geolocation, and unit testing.
+
+The application helps streamline vehicle inventory management, dealer assignment, order processing, test drive reminders, and customer service operations.
+
+## 12. Author
+
+**Salesforce Developer Project**
+
+**Project Name:** WhatNext Vision Motors
+
+**Theme:** Shaping the Future of Mobility with Innovation and Excellence
