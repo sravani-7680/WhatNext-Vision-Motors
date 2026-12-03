@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WhatNext Vision Motors | Salesforce Project</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      color: #172033;
+      line-height: 1.6;
+    }
+    header {
+      background: #101d35;
+      color: white;
+      padding: 22px 8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h2 { color: #62d8f5; }
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin-left: 18px;
+    }
+    .hero {
+      padding: 90px 8%;
+      background: linear-gradient(120deg, #102443, #126b91);
+      color: white;
+    }
+    .hero h1 { font-size: clamp(35px, 6vw, 58px); max-width: 750px; }
+    .hero p { margin: 20px 0; max-width: 650px; font-size: 18px; }
+    .button {
+      display: inline-block;
+      padding: 12px 23px;
+      margin: 8px 8px 0 0;
+      border-radius: 7px;
+      background: #62d8f5;
+      color: #102443;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    section { padding: 65px 8%; }
+    .section-title { text-align: center; margin-bottom: 35px; }
+    .section-title h2 { font-size: 32px; color: #102443; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 22px;
+    }
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 18px #10244312;
+    }
+    .card h3 { color: #126b91; margin-bottom: 10px; }
+    .about {
+      background: #e8f3f8;
+      text-align: center;
+    }
+    .about p { max-width: 850px; margin: auto; }
+    .tech {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .tech span {
+      background: #dceef5;
+      color: #102443;
+      padding: 10px 18px;
+      border-radius: 25px;
+      font-weight: bold;
+    }
+    footer {
+      background: #101d35;
+      color: white;
+      text-align: center;
+      padding: 25px;
+    }
+    @media(max-width:600px) {
+      header { justify-content: center; }
+      nav a { margin: 0 7px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h2>WhatNext Vision Motors</h2>
+  <nav>
+    <a href="#about">About</a>
+    <a href="#features">Features</a>
+    <a href="#technology">Technology</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <h1>Shaping the Future of Mobility</h1>
+  <p>
+    An intelligent vehicle management solution built using Salesforce CRM.
+    Simplifying vehicle inventory, dealer assignment, customer orders and
+    test drive management.
+  </p>
+  <a class="button" href="#features">Explore Project</a>
+  <a class="button"
+     href="https://github.com/sravani-7680/WhatNext-Vision-Motors"
+     target="_blank" rel="noopener">View GitHub</a>
+</div>
+
+<section id="about" class="about">
+  <div class="section-title">
+    <h2>About the Project</h2>
+  </div>
+  <p>
+    WhatNext Vision Motors is a Salesforce-based CRM project designed
+    to improve vehicle sales operations and customer experience.
+    It uses Salesforce custom objects, Apex triggers, Batch Apex and
+    Scheduled Apex to automate important business processes.
+  </p>
+</section>
+
+<section id="features">
+  <div class="section-title">
+    <h2>Project Features</h2>
+    <p>Key capabilities of WhatNext Vision Motors</p>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <h3>Vehicle Management</h3>
+      <p>Maintain vehicle details, stock quantities and availability.</p>
+    </div>
+    <div class="card">
+      <h3>Dealer Management</h3>
+      <p>Maintain dealer information and support location-based assignment.</p>
+    </div>
+    <div class="card">
+      <h3>Nearest Dealer Assignment</h3>
+      <p>Identify and assign the nearest dealer using geolocation.</p>
+    </div>
+    <div class="card">
+      <h3>Order Management</h3>
+      <p>Validate vehicle stock and process customer orders.</p>
+    </div>
+    <div class="card">
+      <h3>Test Drive Reminders</h3>
+      <p>Automate scheduled test drive reminder emails.</p>
+    </div>
+    <div class="card">
+      <h3>Low Stock Alerts</h3>
+      <p>Identify low-stock vehicles and automate alert notifications.</p>
+    </div>
+  </div>
+</section>
+
+<section id="technology" class="about">
+  <div class="section-title">
+    <h2>Technologies Used</h2>
+  </div>
+  <div class="tech">
+    <span>Salesforce CRM</span>
+    <span>Apex</span>
+    <span>SOQL</span>
+    <span>Triggers</span>
+    <span>Batch Apex</span>
+    <span>Scheduled Apex</span>
+    <span>Geolocation</span>
+    <span>GitHub</span>
+  </div>
+</section>
+
+<section>
+  <div class="section-title">
+    <h2>Project Testing</h2>
+    <p>Verified Apex test coverage</p>
+    <h1 style="color:#126b91;font-size:48px;">86%</h1>
+    <p>All six test classes passed in the verified test run.</p>
+  </div>
+</section>
+
+<footer>
+  <p>WhatNext Vision Motors | Salesforce Capstone Project</p>
+  <p>Shaping the Future of Mobility with Innovation and Excellence</p>
+</footer>
+
+</body>
+</html>
