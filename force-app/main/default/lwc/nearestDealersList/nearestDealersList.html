@@ -1,0 +1,20 @@
+<template>
+    <lightning-card title="Nearest Dealers" icon-name="standard:location">
+        <div class="slds-p-around_medium">
+            <template lwc:if={hasDealers}>
+                <lightning-datatable
+                    key-field="dealerId"
+                    data={dealers}
+                    columns={columns}
+                    hide-checkbox-column>
+                </lightning-datatable>
+            </template>
+            <template lwc:elseif={error}>
+                <p class="slds-text-color_error">Unable to load dealer distances.</p>
+            </template>
+            <template lwc:else>
+                <p>No dealer distance results available. Verify customer geolocation coordinates.</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

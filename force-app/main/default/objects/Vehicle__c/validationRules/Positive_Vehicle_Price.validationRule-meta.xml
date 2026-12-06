@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Positive_Vehicle_Price</fullName>
+    <active>true</active>
+    <description>Ensures entered vehicle price is greater than zero.</description>
+    <errorConditionFormula>NOT(ISBLANK(Price__c)) &amp;&amp; Price__c &lt;= 0</errorConditionFormula>
+    <errorDisplayField>Price__c</errorDisplayField>
+    <errorMessage>Vehicle price must be greater than zero.</errorMessage>
+</ValidationRule>

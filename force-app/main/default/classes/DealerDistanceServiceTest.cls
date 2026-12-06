@@ -2,12 +2,15 @@
 public class DealerDistanceServiceTest {
 
     @isTest
+    static void testNullCustomerId() {
+        List<DealerDistanceService.DealerDistanceResult> results =
+            DealerDistanceService.getDealerDistances(null);
+        System.assertEquals(0, results.size(), 'Null customerId should return an empty list.');
+    }
+
+    @isTest
     static void testCustomerWithoutLocation() {
-
-        Account customer = new Account(
-            Name = 'Test Customer'
-        );
-
+        Account customer = new Account(Name = 'Test Customer');
         insert customer;
 
         List<DealerDistanceService.DealerDistanceResult> results =
@@ -18,7 +21,6 @@ public class DealerDistanceServiceTest {
 
     @isTest
     static void testDealerDistancesWithLocation() {
-
         Account customer = new Account(
             Name = 'Customer With Location',
             Customer_Location__Latitude__s = 14.6810,
@@ -42,28 +44,16 @@ public class DealerDistanceServiceTest {
             Dealer_Location__Longitude__s = 78.0000
         );
 
-        insert new List<Dealer__c>{dealer1, dealer2};
+        insert new List<Dealer__c>{ dealer1, dealer2 };
 
         Test.startTest();
-
         List<DealerDistanceService.DealerDistanceResult> results =
             DealerDistanceService.getDealerDistances(customer.Id);
-
         Test.stopTest();
 
         System.assertEquals(2, results.size());
-
-        System.assertEquals(
-            'Nearby Dealer',
-            results[0].dealerName,
-            'The nearest dealer should appear first.'
-        );
-
-        System.assert(
-            results[0].distanceInKm >= 0,
-            'Distance should not be negative.'
-        );
-
+        System.assertEquals('Nearby Dealer', results[0].dealerName, 'The nearest dealer should appear first.');
+        System.assert(results[0].distanceInKm >= 0, 'Distance should not be negative.');
         System.assertNotEquals(null, results[1].distanceInKm);
     }
 }

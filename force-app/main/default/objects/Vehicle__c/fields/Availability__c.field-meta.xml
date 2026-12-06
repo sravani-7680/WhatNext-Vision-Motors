@@ -3,6 +3,7 @@
     <fullName>Availability__c</fullName>
     <label>Availability</label>
     <required>false</required>
+    <trackHistory>true</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Picklist</type>
     <valueSet>

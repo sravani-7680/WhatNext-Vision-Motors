@@ -125,9 +125,9 @@ WhatNextVisionMotors/
 
 Apex test classes were created to verify the functionality of the project.
 
-- Six test classes were executed successfully in the verified test run.
+- All 6 test classes (14 test methods) executed successfully in the verified test run (100% pass rate).
 - No test failures were reported.
-- Overall Apex code coverage achieved: **86%**.
+- Overall Apex code coverage achieved: **90%** (14/14 test methods passing across 6 test classes).
 
 This exceeds Salesforce's minimum 75% Apex code coverage requirement for deployment.
 

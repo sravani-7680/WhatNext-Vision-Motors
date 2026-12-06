@@ -9,14 +9,14 @@ public with sharing class DealerDistanceService {
     }
 
     @AuraEnabled(cacheable=true)
-    public static List<DealerDistanceResult> getDealerDistances(
-        Id customerId
-    ) {
+    public static List<DealerDistanceResult> getDealerDistances(Id customerId) {
+        List<DealerDistanceResult> results = new List<DealerDistanceResult>();
 
-        List<DealerDistanceResult> results =
-            new List<DealerDistanceResult>();
+        if (customerId == null) {
+            return results;
+        }
 
-        Account customer = [
+        List<Account> customers = [
             SELECT Id,
                    Customer_Location__Latitude__s,
                    Customer_Location__Longitude__s
@@ -25,6 +25,11 @@ public with sharing class DealerDistanceService {
             LIMIT 1
         ];
 
+        if (customers.isEmpty()) {
+            return results;
+        }
+
+        Account customer = customers[0];
         if (customer.Customer_Location__Latitude__s == null ||
             customer.Customer_Location__Longitude__s == null) {
             return results;
@@ -45,7 +50,6 @@ public with sharing class DealerDistanceService {
         ];
 
         for (Dealer__c dealer : dealers) {
-
             Location dealerLocation = Location.newInstance(
                 dealer.Dealer_Location__Latitude__s,
                 dealer.Dealer_Location__Longitude__s
@@ -57,39 +61,32 @@ public with sharing class DealerDistanceService {
                 'km'
             );
 
-            DealerDistanceResult item =
-                new DealerDistanceResult();
-
+            DealerDistanceResult item = new DealerDistanceResult();
             item.dealerId = dealer.Id;
             item.dealerName = dealer.Name;
             item.city = dealer.City__c;
             item.address = dealer.Address__c;
-            item.distanceInKm = distance;
+            item.distanceInKm = distance != null ? distance.setScale(2) : null;
 
             results.add(item);
         }
 
         results.sort(new DealerDistanceComparator());
-
         return results;
     }
 
-    public class DealerDistanceComparator
-        implements Comparator<DealerDistanceResult> {
-
-        public Integer compare(
-            DealerDistanceResult a,
-            DealerDistanceResult b
-        ) {
-            if (a.distanceInKm < b.distanceInKm) {
-                return -1;
+    public class DealerDistanceComparator implements Comparator<DealerDistanceResult> {
+        public Integer compare(DealerDistanceResult a, DealerDistanceResult b) {
+            if (a.distanceInKm == b.distanceInKm) {
+                return 0;
             }
-
-            if (a.distanceInKm > b.distanceInKm) {
+            if (a.distanceInKm == null) {
                 return 1;
             }
-
-            return 0;
+            if (b.distanceInKm == null) {
+                return -1;
+            }
+            return a.distanceInKm < b.distanceInKm ? -1 : 1;
         }
     }
 }
