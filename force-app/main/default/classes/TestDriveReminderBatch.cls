@@ -1,11 +1,32 @@
+/**
+ * Daily reminder for test drives happening on the NEXT CALENDAR DAY.
+ *  - Intended to run once a day at 8:00 AM (see TestDriveReminderScheduler.scheduleDaily()).
+ *  - Window = [tomorrow 00:00:00, day-after-tomorrow 00:00:00) in the running user's time zone,
+ *    i.e. the time zone of the user who scheduled the job.
+ *  - Reminder_Sent__c prevents duplicates; it is only set after the e-mail was accepted.
+ *  - Contacts without an e-mail address are skipped (and not flagged as reminded).
+ */
 public class TestDriveReminderBatch
     implements Database.Batchable<SObject> {
+
+    private final Date baseDate;
+
+    public TestDriveReminderBatch() {
+        this(null);
+    }
+
+    /** baseDate = "today" for the run (null = Date.today()); mainly useful for tests / re-runs. */
+    public TestDriveReminderBatch(Date baseDate) {
+        this.baseDate = baseDate;
+    }
 
     public Database.QueryLocator start(
         Database.BatchableContext bc
     ) {
-        DateTime startTime = System.now();
-        DateTime endTime = startTime.addHours(24);
+        Date today = baseDate != null ? baseDate : Date.today();
+        // Datetime.newInstance(Date, Time) is interpreted in the running user's time zone
+        Datetime windowStart = Datetime.newInstance(today.addDays(1), Time.newInstance(0, 0, 0, 0));
+        Datetime windowEnd = Datetime.newInstance(today.addDays(2), Time.newInstance(0, 0, 0, 0));
 
         return Database.getQueryLocator([
             SELECT Id,
@@ -20,8 +41,8 @@ public class TestDriveReminderBatch
             FROM Test_Drive__c
             WHERE Status__c = 'Scheduled'
             AND Reminder_Sent__c = false
-            AND Scheduled_Date__c >= :startTime
-            AND Scheduled_Date__c <= :endTime
+            AND Scheduled_Date__c >= :windowStart
+            AND Scheduled_Date__c < :windowEnd
             AND Customer__c != null
         ]);
     }
@@ -30,6 +51,17 @@ public class TestDriveReminderBatch
         Database.BatchableContext bc,
         List<SObject> scope
     ) {
+        // Lock the records and drop any that were reminded / cancelled since start() (duplicate protection)
+        Set<Id> candidateIds = new Map<Id, SObject>(scope).keySet();
+        Set<Id> stillEligible = new Map<Id, Test_Drive__c>([
+            SELECT Id
+            FROM Test_Drive__c
+            WHERE Id IN :candidateIds
+            AND Reminder_Sent__c = false
+            AND Status__c = 'Scheduled'
+            FOR UPDATE
+        ]).keySet();
+
         List<Messaging.SingleEmailMessage> emails =
             new List<Messaging.SingleEmailMessage>();
 
@@ -41,9 +73,22 @@ public class TestDriveReminderBatch
             Test_Drive__c testDrive =
                 (Test_Drive__c) record;
 
-            if (String.isBlank(testDrive.Customer__r.Email)) {
+            if (!stillEligible.contains(testDrive.Id)) {
                 continue;
             }
+
+            if (testDrive.Customer__r == null
+                || String.isBlank(testDrive.Customer__r.Email)) {
+                System.debug(LoggingLevel.WARN,
+                    'Reminder skipped, customer has no e-mail: ' + testDrive.Id);
+                continue;
+            }
+
+            String vehicleName = testDrive.Vehicle__r != null
+                ? testDrive.Vehicle__r.Name
+                : 'your selected vehicle';
+            // format() renders in the running user's time zone
+            String whenText = testDrive.Scheduled_Date__c.format('EEEE, d MMM yyyy h:mm a z');
 
             Messaging.SingleEmailMessage email =
                 new Messaging.SingleEmailMessage();
@@ -58,10 +103,9 @@ public class TestDriveReminderBatch
 
             email.setPlainTextBody(
                 'Hello ' + testDrive.Customer__r.Name +
-                ',\n\nThis is a reminder for your vehicle test drive.' +
-                '\nVehicle: ' + testDrive.Vehicle__r.Name +
-                '\nScheduled Date: ' +
-                String.valueOf(testDrive.Scheduled_Date__c) +
+                ',\n\nThis is a reminder for your vehicle test drive tomorrow.' +
+                '\nVehicle: ' + vehicleName +
+                '\nScheduled Date: ' + whenText +
                 '\n\nThank you,\nWhatNext Vision Motors'
             );
 
