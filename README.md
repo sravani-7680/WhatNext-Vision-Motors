@@ -44,9 +44,12 @@ Automatically updates vehicle availability:
 - Stock equal to zero: Out of Stock
 
 ### 4.4 Vehicle Order Status Automation
-Uses Batch Apex to process vehicle orders based on stock availability:
-- Available stock: Confirmed
-- No available stock: Pending
+Uses Batch Apex (scheduled daily) to process vehicle orders based on stock availability:
+- Pending orders are confirmed only while stock is available (oldest orders first).
+- Orders that cannot be allocated stock stay Pending (waitlisted).
+- Confirmed and Cancelled orders are never changed by the batch.
+- After a run that processed orders, one order-processing summary email is sent (confirmed vs. still Pending).
+- Orders for a vehicle that is out of stock cannot be created at all (see 4.2).
 
 ### 4.5 Test Drive Reminder
 Uses scheduled Apex and batch processing to send test drive reminder emails.
@@ -68,6 +71,8 @@ Automatically identifies vehicles with low stock and sends alert emails.
 - VehicleOrderStatusBatch
 - VehicleOrderStatusBatchTest
 - VehicleOrderStatusScheduler
+- VehicleInventoryService
+- VehicleInventoryServiceTest
 - VehicleOrderTriggerHandler
 - VehicleOrderTriggerHandlerTest
 - VehicleStockAlertBatch
@@ -79,15 +84,21 @@ Automatically identifies vehicles with low stock and sends alert emails.
 - VehicleOrderTrigger
 - VehicleStockTrigger
 
+### Lightning Web Component
+
+- nearestDealersList (shows dealers sorted by distance on an Account record page)
+
 ## 6. Scheduled Jobs
 
-The project includes the following scheduled automation:
+The project includes the following scheduled automation (verified in the org on 2026-12-10, all in state WAITING):
 
-| Scheduled Job | Schedule |
-|---|---|
-| Daily Test Drive Reminder | 8:00 AM |
-| Daily Vehicle Order Status Update | 9:00 AM |
-| Daily Vehicle Stock Alert | 10:00 AM |
+| Scheduled Job (name in Setup) | Schedule | Cron |
+|---|---|---|
+| Test Drive Reminder - Daily 8 AM | 8:00 AM | `0 0 8 * * ?` |
+| Daily Vehicle Order Status Update | 9:00 AM | `0 0 9 * * ?` |
+| Daily Vehicle Stock Alert | 10:00 AM | `0 0 10 * * ?` |
+
+Each job runs at the stated time in the time zone of the user who scheduled it.
 
 ## 7. Technologies Used
 
@@ -112,10 +123,14 @@ WhatNextVisionMotors/
 ├── force-app/
 │   └── main/
 │       └── default/
+│           ├── applications/
 │           ├── classes/
+│           ├── lwc/
 │           ├── objects/
+│           ├── tabs/
 │           └── triggers/
 │
+├── scripts/apex/
 ├── .gitignore
 ├── sfdx-project.json
 └── README.md
@@ -125,11 +140,19 @@ WhatNextVisionMotors/
 
 Apex test classes were created to verify the functionality of the project.
 
-- All 6 test classes (14 test methods) executed successfully in the verified test run (100% pass rate).
-- No test failures were reported.
-- Overall Apex code coverage achieved: **90%** (14/14 test methods passing across 6 test classes).
+Last verified test run in the org (2026-12-10, Test Run Id 707gK00001CVn6u):
 
-This exceeds Salesforce's minimum 75% Apex code coverage requirement for deployment.
+- 7 test classes, 44 test methods executed; **44 passed (100% pass rate)**.
+- Per-class code coverage of the project classes: 75% to 100%. Every class is at or above 75%; most are at 89% or higher.
+- An earlier run that day had one failing test (a scheduler test that reused the name of the real scheduled job); it was fixed by giving the test its own job name.
+
+Run the project tests with:
+
+```bash
+sf apex run test --class-names DealerDistanceServiceTest,NearestDealerAssignmentTest,TestDriveReminderBatchTest,VehicleInventoryServiceTest,VehicleOrderStatusBatchTest,VehicleOrderTriggerHandlerTest,VehicleStockAlertBatchTest --code-coverage --result-format human --wait 15 --target-org <your-org-alias>
+```
+
+All project classes meet or exceed Salesforce's 75% Apex code coverage requirement for deployment.
 
 ## 10. Development Tools
 
@@ -152,3 +175,12 @@ The application helps streamline vehicle inventory management, dealer assignment
 **Project Name:** WhatNext Vision Motors
 
 **Theme:** Shaping the Future of Mobility with Innovation and Excellence
+
+
+## Inventory & Reminder Rules (v2)
+
+- `Vehicle_Order__c.Inventory_Reserved__c` (system-managed checkbox) records whether an order holds one unit of stock.
+- All stock changes go through `VehicleInventoryService` (called by `VehicleOrderTrigger`): bulk-safe validation with `FOR UPDATE` locking on insert, restore on cancellation, re-reserve on reactivation, move on vehicle reassignment.
+- `VehicleOrderStatusBatch` only confirms Pending orders while stock remains (oldest first); it never touches Confirmed/Cancelled orders.
+- `TestDriveReminderBatch` reminds test drives scheduled on the next calendar day. Schedule it daily at 8:00 AM with `scripts/apex/scheduleTestDriveReminder.apex`.
+- After deploying to an org that already has orders, run `scripts/apex/backfillInventoryReserved.apex` once.
